@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Scheduler</title>
+  <style>
+    :root {
+      --color-bg: #f6f8fb;
+      --color-surface: #ffffff;
+      --color-surface-muted: #f1f5f9;
+      --color-text: #172033;
+      --color-muted: #667085;
+      --color-border: #d7dee8;
+      --color-primary: #1f5fbf;
+      --color-primary-hover: #174d9c;
+      --color-primary-soft: #e8f1ff;
+      --color-warning: #a15c07;
+      --color-warning-soft: #fff4df;
+      --color-danger: #b42318;
+      --color-danger-soft: #fff1f0;
+      --color-success: #067647;
+      --color-success-soft: #e9f7ef;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+      --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font-size-xs: 0.78rem;
+      --font-size-sm: 0.875rem;
+      --font-size-md: 1rem;
+      --font-size-lg: 1.125rem;
+      --font-size-xl: 1.375rem;
+      --font-size-2xl: 1.875rem;
+      --line-tight: 1.2;
+      --line-normal: 1.5;
+      --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+      --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: var(--font-size-md);
+      line-height: var(--line-normal);
+      padding: var(--space-8);
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+
+    .app {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-5);
+      align-items: start;
+      margin-bottom: var(--space-6);
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-4);
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: var(--color-primary);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+      flex: 0 0 auto;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      font-size: var(--font-size-2xl);
+      line-height: var(--line-tight);
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-2);
+      font-weight: 750;
+    }
+
+    .subtitle {
+      margin-bottom: 0;
+      color: var(--color-muted);
+      max-width: 720px;
+    }
+
+    .clock {
+      min-width: 220px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      text-align: right;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .clock strong {
+      display: block;
+      font-size: var(--font-size-lg);
+      line-height: var(--line-tight);
+      font-weight: 750;
+    }
+
+    .clock span {
+      color: var(--color-muted);
+      font-size: var(--font-size-sm);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-inner { padding: var(--space-6); }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: var(--font-size-xl);
+      line-height: var(--line-tight);
+      font-weight: 720;
+      letter-spacing: -0.01em;
+    }
+
+    label {
+      display: block;
+      color: #344054;
+      font-weight: 680;
+      margin: var(--space-4) 0 var(--space-2);
+      font-size: var(--font-size-sm);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: #fff;
+      color: var(--color-text);
+      outline: none;
+      transition: border-color 180ms var(--ease-standard), box-shadow 180ms var(--ease-standard);
+    }
+
+    textarea { min-height: 96px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(31, 95, 191, 0.12);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+    }
+
+    .hint {
+      color: var(--color-muted);
+      font-size: var(--font-size-sm);
+      line-height: var(--line-normal);
+      margin: var(--space-2) 0 0;
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+    }
+
+    .chip {
+      border: 1px solid var(--color-border);
+      background: var(--color-surface-muted);
+      color: #475467;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-sm);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 160ms var(--ease-standard), border-color 160ms var(--ease-standard), transform 160ms var(--ease-standard);
+    }
+
+    .chip:hover {
+      background: var(--color-primary-soft);
+      border-color: #9dbbe8;
+      transform: translateY(-1px);
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background-color 180ms var(--ease-standard), border-color 180ms var(--ease-standard), transform 180ms var(--ease-standard), color 180ms var(--ease-standard);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 42px;
+      position: relative;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { cursor: not-allowed; opacity: 0.72; transform: none; }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: var(--space-5);
+      color: #fff;
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+
+    .btn-primary:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+
+    .btn-ghost {
+      background: #fff;
+      color: #475467;
+      border-color: var(--color-border);
+      padding: 8px 12px;
+      font-size: var(--font-size-sm);
+    }
+
+    .btn-ghost:hover { background: var(--color-surface-muted); }
+
+    .btn-danger {
+      background: #fff;
+      color: var(--color-danger);
+      border-color: #f3b4ad;
+      padding: 8px 10px;
+      font-size: var(--font-size-sm);
+    }
+
+    .btn-danger:hover { background: var(--color-danger-soft); }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      display: none;
+      animation: spin 720ms linear infinite;
+    }
+
+    .btn.is-loading .spinner { display: inline-block; }
+    .btn.is-loading .btn-icon { display: none; }
+
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .stat {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      background: var(--color-surface-muted);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--color-muted);
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: var(--space-1);
+      font-size: var(--font-size-xl);
+      line-height: var(--line-tight);
+      font-weight: 750;
+    }
+
+    .filters {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-4);
+    }
+
+    .filter {
+      border: 1px solid var(--color-border);
+      background: #fff;
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      cursor: pointer;
+      color: #475467;
+      font-weight: 700;
+      font-size: var(--font-size-sm);
+      transition: background-color 160ms var(--ease-standard), border-color 160ms var(--ease-standard), transform 160ms var(--ease-standard);
+    }
+
+    .filter:hover { transform: translateY(-1px); background: var(--color-surface-muted); }
+
+    .filter.active {
+      background: var(--color-primary-soft);
+      border-color: #9dbbe8;
+      color: var(--color-primary);
+    }
+
+    .empty {
+      text-align: center;
+      padding: var(--space-8) var(--space-6);
+      color: var(--color-muted);
+      border: 1px dashed #c6cfda;
+      border-radius: var(--radius-lg);
+      background: #fbfcfe;
+    }
+
+    .empty strong {
+      display: block;
+      color: var(--color-text);
+      margin-bottom: var(--space-1);
+    }
+
+    .empty svg { color: #8090a3; margin-bottom: var(--space-2); }
+
+    .list {
+      display: grid;
+      gap: var(--space-3);
+      max-height: 620px;
+      overflow: auto;
+      padding-right: var(--space-1);
+    }
+
+    .event {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: var(--space-3);
+      align-items: start;
+      padding: var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: #fff;
+      transition: border-color 180ms var(--ease-standard), background-color 180ms var(--ease-standard), transform 180ms var(--ease-standard);
+    }
+
+    .event:hover { transform: translateY(-1px); border-color: #b9c4d2; }
+    .event.done { opacity: 0.72; background: var(--color-surface-muted); }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--color-primary);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .event.warning .status-dot { background: var(--color-warning); }
+    .event.overdue .status-dot { background: var(--color-danger); }
+    .event.done .status-dot { background: var(--color-success); }
+
+    .event h3 {
+      margin: 0 0 var(--space-2);
+      font-size: var(--font-size-md);
+      line-height: var(--line-tight);
+      font-weight: 720;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      color: var(--color-muted);
+      font-size: var(--font-size-sm);
+      line-height: var(--line-normal);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-muted);
+      padding: 4px 8px;
+    }
+
+    .event.warning .pill.status { color: var(--color-warning); background: var(--color-warning-soft); }
+    .event.overdue .pill.status { color: var(--color-danger); background: var(--color-danger-soft); }
+    .event.done .pill.status { color: var(--color-success); background: var(--color-success-soft); }
+
+    .event-actions {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--color-primary);
+      cursor: pointer;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      right: var(--space-6);
+      bottom: var(--space-6);
+      z-index: 20;
+      display: grid;
+      gap: var(--space-3);
+      width: min(380px, calc(100vw - 48px));
+    }
+
+    .toast {
+      background: #101828;
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-md);
+      animation: slideUp 220ms var(--ease-emphasized);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-3);
+      align-items: start;
+    }
+
+    .toast strong { display: block; margin-bottom: var(--space-1); }
+    .toast p { margin: 0; color: #d0d5dd; font-size: var(--font-size-sm); }
+    .toast button { border: 0; background: transparent; color: #fff; cursor: pointer; font-size: var(--font-size-lg); line-height: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6);
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 30;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      width: min(480px, 100%);
+      border-radius: var(--radius-lg);
+      background: #fff;
+      padding: var(--space-6);
+      box-shadow: var(--shadow-md);
+      animation: pop 180ms var(--ease-emphasized);
+    }
+
+    .modal-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-md);
+      background: var(--color-warning-soft);
+      color: var(--color-warning);
+      margin-bottom: var(--space-4);
+    }
+
+    .modal h2 { margin: 0 0 var(--space-2); font-size: var(--font-size-xl); line-height: var(--line-tight); }
+    .modal p { margin: 0 0 var(--space-5); color: var(--color-muted); }
+
+    .modal-actions {
+      display: flex;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .error {
+      display: none;
+      margin-top: var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--color-danger-soft);
+      border: 1px solid #f3b4ad;
+      color: var(--color-danger);
+      font-weight: 700;
+      font-size: var(--font-size-sm);
+    }
+
+    .error.show { display: block; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 860px) {
+      body { padding: var(--space-4); }
+      header, .grid { grid-template-columns: 1fr; }
+      .clock { text-align: left; min-width: auto; }
+      .row, .status-bar { grid-template-columns: 1fr; }
+      .event { grid-template-columns: auto 1fr; }
+      .event-actions { grid-column: 1 / -1; justify-content: flex-start; }
+      .brand { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="m9 16 2 2 4-5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Student Scheduler</h1>
+          <p class="subtitle">Save school tasks, meetings, and deadlines. Keep this page open to receive an in-app alert when a reminder is due.</p>
+        </div>
+      </div>
+      <div class="clock" aria-live="polite">
+        <strong id="clockTime">--:--</strong>
+        <span id="clockDate">Loading date...</span>
+      </div>
+    </header>
+
+    <section class="grid">
+      <form class="card" id="eventForm">
+        <div class="card-inner">
+          <div class="section-title">
+            <h2>Add reminder</h2>
+            <button type="button" class="btn btn-ghost" id="clearFormBtn">Clear</button>
+          </div>
+
+          <label for="title">Action or event</label>
+          <textarea id="title" placeholder="Example: Submit history essay, attend group meeting, read Chapter 4" required></textarea>
+          <p class="hint">You can enter the task only, or write a full sentence such as "Submit history essay tomorrow at 9am".</p>
+
+          <label for="timeText">Timeframe in words</label>
+          <input id="timeText" type="text" placeholder="Examples: tomorrow at 9am, in 2 hours, next Friday at 3:30pm" />
+          <div class="examples" aria-label="Example timeframe shortcuts">
+            <span class="chip" data-example="in 30 minutes">in 30 minutes</span>
+            <span class="chip" data-example="tomorrow at 8am">tomorrow at 8am</span>
+            <span class="chip" data-example="next Monday at 7pm">next Monday at 7pm</span>
+            <span class="chip" data-example="June 5 at 3pm">June 5 at 3pm</span>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="exactTime">Or exact date and time</label>
+              <input id="exactTime" type="datetime-local" />
+            </div>
+            <div>
+              <label for="leadTime">Alert before</label>
+              <select id="leadTime">
+                <option value="0">At the event time</option>
+                <option value="5">5 minutes before</option>
+                <option value="10" selected>10 minutes before</option>
+                <option value="15">15 minutes before</option>
+                <option value="30">30 minutes before</option>
+                <option value="60">1 hour before</option>
+                <option value="1440">1 day before</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="category">Type</label>
+          <select id="category">
+            <option value="Assignment">Assignment</option>
+            <option value="Class">Class</option>
+            <option value="Study">Study</option>
+            <option value="Exam">Exam</option>
+            <option value="Meeting">Meeting</option>
+            <option value="Personal">Personal</option>
+          </select>
+
+          <div class="error" id="formError"></div>
+          <button class="btn btn-primary" type="submit" id="saveBtn">
+            <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Save reminder</span>
+          </button>
+        </div>
+      </form>
+
+      <section class="card">
+        <div class="card-inner">
+          <div class="section-title">
+            <h2>Saved schedule</h2>
+            <button type="button" class="btn btn-ghost" id="exportBtn">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label">Export JSON</span>
+            </button>
+          </div>
+
+          <div class="status-bar">
+            <div class="stat"><span>Total</span><strong id="totalStat">0</strong></div>
+            <div class="stat"><span>Upcoming</span><strong id="upcomingStat">0</strong></div>
+            <div class="stat"><span>Due soon</span><strong id="soonStat">0</strong></div>
+          </div>
+
+          <div class="filters" role="tablist" aria-label="Filter reminders">
+            <button class="filter active" type="button" data-filter="all">All</button>
+            <button class="filter" type="button" data-filter="upcoming">Upcoming</button>
+            <button class="filter" type="button" data-filter="soon">Due soon</button>
+            <button class="filter" type="button" data-filter="done">Done</button>
+          </div>
+
+          <div id="eventList" class="list"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="assertive"></div>
+
+  <div class="modal-backdrop" id="alertModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg>
+      </div>
+      <h2 id="modalTitle">Reminder</h2>
+      <p id="modalMessage">An event is coming up.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="snoozeBtn">Snooze 5 min</button>
+        <button type="button" class="btn btn-primary" style="width:auto;margin:0;" id="dismissBtn">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'studentScheduler.events.v1';
+    const state = {
+      events: loadEvents(),
+      filter: 'all',
+      currentAlertId: null
+    };
+
+    const els = {
+      form: document.getElementById('eventForm'),
+      title: document.getElementById('title'),
+      timeText: document.getElementById('timeText'),
+      exactTime: document.getElementById('exactTime'),
+      leadTime: document.getElementById('leadTime'),
+      category: document.getElementById('category'),
+      formError: document.getElementById('formError'),
+      eventList: document.getElementById('eventList'),
+      totalStat: document.getElementById('totalStat'),
+      upcomingStat: document.getElementById('upcomingStat'),
+      soonStat: document.getElementById('soonStat'),
+      clockTime: document.getElementById('clockTime'),
+      clockDate: document.getElementById('clockDate'),
+      toastWrap: document.getElementById('toastWrap'),
+      alertModal: document.getElementById('alertModal'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalMessage: document.getElementById('modalMessage'),
+      saveBtn: document.getElementById('saveBtn'),
+      exportBtn: document.getElementById('exportBtn')
+    };
+
+    function loadEvents() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(saved) ? saved : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveEvents() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.events));
+    }
+
+    function pad(value) { return String(value).padStart(2, '0'); }
+
+    function setButtonLoading(button, isLoading, loadingText) {
+      const label = button.querySelector('.btn-label');
+      if (!button.dataset.defaultLabel && label) button.dataset.defaultLabel = label.textContent;
+      button.classList.toggle('is-loading', isLoading);
+      button.disabled = isLoading;
+      if (label) label.textContent = isLoading ? loadingText : button.dataset.defaultLabel;
+    }
+
+    function formatDateTime(date) {
+      return new Intl.DateTimeFormat(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      }).format(date);
+    }
+
+    function formatRelative(ms) {
+      const abs = Math.abs(ms);
+      const minutes = Math.round(abs / 60000);
+      if (minutes < 1) return ms >= 0 ? 'now' : 'just now';
+      if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ${ms >= 0 ? 'left' : 'late'}`;
+      const hours = Math.round(minutes / 60);
+      if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ${ms >= 0 ? 'left' : 'late'}`;
+      const days = Math.round(hours / 24);
+      return `${days} day${days === 1 ? '' : 's'} ${ms >= 0 ? 'left' : 'late'}`;
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>'"]/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[char]));
+    }
+
+    function showError(message) {
+      els.formError.textContent = message;
+      els.formError.classList.add('show');
+    }
+
+    function clearError() {
+      els.formError.textContent = '';
+      els.formError.classList.remove('show');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      els.clockTime.textContent = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(now);
+      els.clockDate.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(now);
+    }
+
+    function toDatetimeLocalValue(date) {
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function parseTimeParts(text) {
+      const patterns = [
+        /\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i,
+        /\b(\d{1,2})(?::(\d{2}))\s*(am|pm)?\b/i,
+        /\b(\d{1,2})\s*(am|pm)\b/i
+      ];
+
+      let match = null;
+      for (const pattern of patterns) {
+        match = text.match(pattern);
+        if (match) break;
+      }
+      if (!match) return null;
+
+      let hour = Number(match[1]);
+      let minute = 0;
+      let meridiem = '';
+      if (match[3]) {
+        minute = Number(match[2] || 0);
+        meridiem = match[3].toLowerCase();
+      } else if (match[2] && /^\d+$/.test(match[2])) {
+        minute = Number(match[2]);
+      } else if (match[2]) {
+        meridiem = match[2].toLowerCase();
+      }
+      if (minute > 59 || hour > 23) return null;
+      if (meridiem === 'pm' && hour < 12) hour += 12;
+      if (meridiem === 'am' && hour === 12) hour = 0;
+      return { hour, minute, raw: match[0] };
+    }
+
+    function applyTime(date, text, defaultHour = 9, defaultMinute = 0) {
+      const time = parseTimeParts(text);
+      date.setSeconds(0, 0);
+      if (time) date.setHours(time.hour, time.minute, 0, 0);
+      else date.setHours(defaultHour, defaultMinute, 0, 0);
+      return date;
+    }
+
+    function nextWeekday(targetIndex, text) {
+      const today = new Date();
+      const result = new Date(today);
+      const current = today.getDay();
+      let daysUntil = (targetIndex - current + 7) % 7;
+      const saysNext = /\bnext\b/i.test(text);
+      if (daysUntil === 0 || saysNext) daysUntil += 7;
+      result.setDate(today.getDate() + daysUntil);
+      return applyTime(result, text);
+    }
+
+    function parseNaturalDate(input) {
+      if (!input || !input.trim()) return null;
+      const text = input.trim().toLowerCase();
+      const now = new Date();
+
+      let match = text.match(/\bin\s+(\d+)\s*(minute|minutes|min|mins|hour|hours|hr|hrs|day|days|week|weeks)\b/i);
+      if (match) {
+        const amount = Number(match[1]);
+        const unit = match[2].toLowerCase();
+        const result = new Date(now);
+        if (unit.startsWith('min')) result.setMinutes(result.getMinutes() + amount);
+        else if (unit.startsWith('h')) result.setHours(result.getHours() + amount);
+        else if (unit.startsWith('day')) result.setDate(result.getDate() + amount);
+        else if (unit.startsWith('week')) result.setDate(result.getDate() + amount * 7);
+        result.setSeconds(0, 0);
+        return result;
+      }
+
+      if (/\btoday\b/.test(text) || /\btonight\b/.test(text)) {
+        const result = new Date(now);
+        return applyTime(result, text, /\btonight\b/.test(text) ? 19 : now.getHours(), /\btonight\b/.test(text) ? 0 : now.getMinutes());
+      }
+      if (/\btomorrow\b/.test(text)) {
+        const result = new Date(now);
+        result.setDate(result.getDate() + 1);
+        return applyTime(result, text);
+      }
+
+      const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+      for (let i = 0; i < weekdays.length; i++) {
+        if (new RegExp(`\\b(?:next\\s+)?${weekdays[i]}\\b`).test(text)) {
+          return nextWeekday(i, text);
+        }
+      }
+
+      const monthNames = {
+        january: 0, jan: 0, february: 1, feb: 1, march: 2, mar: 2, april: 3, apr: 3,
+        may: 4, june: 5, jun: 5, july: 6, jul: 6, august: 7, aug: 7, september: 8, sep: 8, sept: 8,
+        october: 9, oct: 9, november: 10, nov: 10, december: 11, dec: 11
+      };
+      match = text.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?/i);
+      if (match) {
+        const month = monthNames[match[1].toLowerCase()];
+        const day = Number(match[2]);
+        let year = match[3] ? Number(match[3]) : now.getFullYear();
+        let result = new Date(year, month, day);
+        result = applyTime(result, text);
+        if (!match[3] && result < now) result.setFullYear(year + 1);
+        return Number.isNaN(result.getTime()) ? null : result;
+      }
+
+      const fallback = new Date(input);
+      if (!Number.isNaN(fallback.getTime())) return fallback;
+      return null;
+    }
+
+    function maybeExtractDateFromTitle(title) {
+      const phrases = [
+        /\b(in\s+\d+\s*(?:minutes?|mins?|hours?|hrs?|days?|weeks?))\b/i,
+        /\b(today|tonight|tomorrow)\b(?:\s+at\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?)?/i,
+        /\b(next\s+)?(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b(?:\s+at\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?)?/i,
+        /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s*\d{4})?(?:\s+at\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?)?/i
+      ];
+      for (const pattern of phrases) {
+        const match = title.match(pattern);
+        if (match) return match[0];
+      }
+      return '';
+    }
+
+    function cleanTitle(title, timePhrase) {
+      if (!timePhrase) return title.trim();
+      return title.replace(timePhrase, '').replace(/\s{2,}/g, ' ').replace(/[,-]\s*$/, '').trim() || title.trim();
+    }
+
+    function addEvent(event) {
+      state.events.push(event);
+      state.events.sort((a, b) => new Date(a.when) - new Date(b.when));
+      saveEvents();
+      render();
+    }
+
+    function getEventStatus(event) {
+      if (event.done) return 'done';
+      const now = new Date();
+      const when = new Date(event.when);
+      const diff = when - now;
+      const leadMs = Number(event.leadMinutes || 0) * 60000;
+      if (diff < 0) return 'overdue';
+      if (diff <= leadMs) return 'soon';
+      return 'upcoming';
+    }
+
+    function statusLabel(status) {
+      if (status === 'done') return 'Done';
+      if (status === 'overdue') return 'Overdue';
+      if (status === 'soon') return 'Due soon';
+      return 'Upcoming';
+    }
+
+    function render() {
+      const now = new Date();
+      const sorted = [...state.events].sort((a, b) => new Date(a.when) - new Date(b.when));
+      const active = sorted.filter(event => !event.done);
+      const soon = sorted.filter(event => {
+        const status = getEventStatus(event);
+        return status === 'soon' || status === 'overdue';
+      });
+      els.totalStat.textContent = sorted.length;
+      els.upcomingStat.textContent = active.filter(event => new Date(event.when) >= now).length;
+      els.soonStat.textContent = soon.length;
+
+      const filtered = sorted.filter(event => {
+        const status = getEventStatus(event);
+        if (state.filter === 'all') return true;
+        if (state.filter === 'upcoming') return status === 'upcoming' || status === 'soon';
+        if (state.filter === 'soon') return status === 'soon' || status === 'overdue';
+        if (state.filter === 'done') return status === 'done';
+        return true;
+      });
+
+      if (!filtered.length) {
+        els.eventList.innerHTML = `
+          <div class="empty">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="m9 16 2 2 4-4"></path></svg>
+            <strong>No reminders yet</strong>
+            <div>Add a task or event to start tracking your schedule.</div>
+          </div>`;
+        return;
+      }
+
+      els.eventList.innerHTML = filtered.map(event => {
+        const when = new Date(event.when);
+        const diff = when - now;
+        const status = getEventStatus(event);
+        const statusClass = status === 'soon' ? 'warning' : status === 'overdue' ? 'overdue' : status === 'done' ? 'done' : '';
+        return `
+          <article class="event ${statusClass}" data-id="${event.id}">
+            <span class="status-dot" aria-label="${statusLabel(status)}"></span>
+            <div>
+              <h3>${escapeHTML(event.title)}</h3>
+              <div class="meta">
+                <span class="pill status">${statusLabel(status)}</span>
+                <span class="pill">${escapeHTML(event.category || 'Event')}</span>
+                <span class="pill">${formatDateTime(when)}</span>
+                <span class="pill">${formatRelative(diff)}</span>
+                <span class="pill">Alert: ${Number(event.leadMinutes || 0) === 0 ? 'at time' : `${event.leadMinutes} min before`}</span>
+              </div>
+            </div>
+            <div class="event-actions">
+              <label style="margin:0;display:flex;align-items:center;gap:6px;font-size:.875rem;color:#475467;font-weight:700;">
+                <input class="checkbox" type="checkbox" data-action="done" ${event.done ? 'checked' : ''} /> Done
+              </label>
+              <button type="button" class="btn btn-ghost" data-action="edit">Edit</button>
+              <button type="button" class="btn btn-danger" data-action="delete">Delete</button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function checkAlerts() {
+      const now = new Date();
+      let changed = false;
+      for (const event of state.events) {
+        if (event.done || event.alerted) continue;
+        const when = new Date(event.when);
+        const diff = when - now;
+        const leadMs = Number(event.leadMinutes || 0) * 60000;
+        if (diff <= leadMs) {
+          event.alerted = true;
+          changed = true;
+          triggerAlert(event, diff);
+        }
+      }
+      if (changed) {
+        saveEvents();
+        render();
+      }
+    }
+
+    function playBeep() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(740, ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+        oscillator.start();
+        oscillator.stop(ctx.currentTime + 0.42);
+      } catch (error) {
+        // Some browsers block audio until the user interacts with the page.
+      }
+    }
+
+    function triggerAlert(event, diff) {
+      playBeep();
+      showToast('Reminder', `${event.title}. ${diff <= 0 ? 'This is due now.' : formatRelative(diff)}.`);
+      state.currentAlertId = event.id;
+      els.modalTitle.textContent = 'Reminder: ' + event.title;
+      els.modalMessage.textContent = `${formatDateTime(new Date(event.when))}. ${diff <= 0 ? 'This event is due now or overdue.' : 'This event is getting close.'}`;
+      els.alertModal.classList.add('show');
+    }
+
+    function showToast(title, message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<div><strong>${escapeHTML(title)}</strong><p>${escapeHTML(message)}</p></div><button type="button" aria-label="Close">×</button>`;
+      toast.querySelector('button').addEventListener('click', () => toast.remove());
+      els.toastWrap.appendChild(toast);
+      setTimeout(() => toast.remove(), 10000);
+    }
+
+    function resetForm() {
+      els.form.reset();
+      els.leadTime.value = '10';
+      clearError();
+    }
+
+    els.form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearError();
+
+      let title = els.title.value.trim();
+      const exactValue = els.exactTime.value;
+      let timePhrase = els.timeText.value.trim();
+      let when = null;
+
+      if (exactValue) {
+        when = new Date(exactValue);
+      } else {
+        if (!timePhrase) timePhrase = maybeExtractDateFromTitle(title);
+        when = parseNaturalDate(timePhrase);
+      }
+
+      if (!title) {
+        showError('Please type the action or event.');
+        return;
+      }
+      if (!when || Number.isNaN(when.getTime())) {
+        showError('Please enter a clear timeframe, such as "tomorrow at 9am", "in 2 hours", or use the exact date and time picker.');
+        return;
+      }
+      if (when < new Date(Date.now() - 60000)) {
+        showError('That time has already passed. Please choose a future time.');
+        return;
+      }
+
+      setButtonLoading(els.saveBtn, true, 'Saving');
+
+      window.setTimeout(() => {
+        title = cleanTitle(title, timePhrase);
+
+        addEvent({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          title,
+          when: when.toISOString(),
+          leadMinutes: Number(els.leadTime.value),
+          category: els.category.value,
+          done: false,
+          alerted: false,
+          createdAt: new Date().toISOString()
+        });
+
+        // Re-check right away so newly added reminders can alert without waiting.
+        checkAlerts();
+
+        showToast('Saved', `${title} was added for ${formatDateTime(when)}.`);
+        resetForm();
+        setButtonLoading(els.saveBtn, false);
+      }, 220);
+    });
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        els.timeText.value = chip.dataset.example;
+        els.timeText.focus();
+      });
+    });
+
+    document.getElementById('clearFormBtn').addEventListener('click', resetForm);
+
+    document.querySelectorAll('.filter').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.filter').forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+        state.filter = button.dataset.filter;
+        render();
+      });
+    });
+
+    els.eventList.addEventListener('click', (e) => {
+      const article = e.target.closest('.event');
+      if (!article) return;
+      const event = state.events.find(item => item.id === article.dataset.id);
+      if (!event) return;
+      const action = e.target.dataset.action;
+
+      if (action === 'delete') {
+        state.events = state.events.filter(item => item.id !== event.id);
+        saveEvents();
+        render();
+        showToast('Deleted', `${event.title} was removed.`);
+      }
+
+      if (action === 'edit') {
+        els.title.value = event.title;
+        els.timeText.value = '';
+        els.exactTime.value = toDatetimeLocalValue(new Date(event.when));
+        els.leadTime.value = String(event.leadMinutes || 0);
+        els.category.value = event.category || 'Assignment';
+        state.events = state.events.filter(item => item.id !== event.id);
+        saveEvents();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    els.eventList.addEventListener('change', (e) => {
+      const article = e.target.closest('.event');
+      if (!article || e.target.dataset.action !== 'done') return;
+      const event = state.events.find(item => item.id === article.dataset.id);
+      if (!event) return;
+      event.done = e.target.checked;
+      // If marked done, prevent any future reminders.
+      if (event.done) event.alerted = true;
+      saveEvents();
+      render();
+      // Ensure UI state is consistent with the alert gating.
+      checkAlerts();
+    });
+
+    els.exportBtn.addEventListener('click', () => {
+      setButtonLoading(els.exportBtn, true, 'Exporting');
+      window.setTimeout(() => {
+        const data = JSON.stringify(state.events, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'student-schedule.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        setButtonLoading(els.exportBtn, false);
+      }, 180);
+    });
+
+    document.getElementById('dismissBtn').addEventListener('click', () => {
+      els.alertModal.classList.remove('show');
+      state.currentAlertId = null;
+    });
+
+    document.getElementById('snoozeBtn').addEventListener('click', () => {
+      const event = state.events.find(item => item.id === state.currentAlertId);
+      if (event) {
+        // Snooze: schedule the next alert 5 minutes from now.
+        // Keep leadMinutes at 0 so checkAlerts() triggers when diff <= 0.
+        const snoozed = new Date(Date.now() + 5 * 60000);
+        event.when = snoozed.toISOString();
+        event.alerted = false;
+        event.leadMinutes = 0;
+        saveEvents();
+        render();
+        showToast('Snoozed', `${event.title} will alert again in 5 minutes.`);
+      }
+      els.alertModal.classList.remove('show');
+      state.currentAlertId = null;
+    });
+
+    els.alertModal.addEventListener('click', (e) => {
+      if (e.target === els.alertModal) els.alertModal.classList.remove('show');
+    });
+
+    updateClock();
+    render();
+    checkAlerts();
+    setInterval(updateClock, 1000);
+    setInterval(() => {
+      render();
+      checkAlerts();
+    }, 15000);
+  </script>
+</body>
+</html>
